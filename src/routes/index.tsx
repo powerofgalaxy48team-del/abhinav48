@@ -81,24 +81,61 @@ const topics = [
 ];
 
 function Cursor() {
-  const [p, setP] = useState({ x: -200, y: -200 });
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const h = (e: MouseEvent) => setP({ x: e.clientX, y: e.clientY });
-    window.addEventListener("mousemove", h);
-    return () => window.removeEventListener("mousemove", h);
+    const el = ref.current;
+    const motion = window.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    if (!el || !motion.matches) return;
+
+    let frame: number | null = null;
+    let x = 0;
+    let y = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let initialized = false;
+
+    const render = () => {
+      frame = null;
+      x += (targetX - x) * 0.16;
+      y += (targetY - y) * 0.16;
+      el.style.transform = `translate3d(${x - 210}px, ${y - 210}px, 0)`;
+      if (Math.hypot(targetX - x, targetY - y) > 0.6) {
+        frame = requestAnimationFrame(render);
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      el.style.opacity = "1";
+      if (!initialized) {
+        x = targetX;
+        y = targetY;
+        initialized = true;
+        el.style.transform = `translate3d(${x - 210}px, ${y - 210}px, 0)`;
+        return;
+      }
+      if (frame === null) frame = requestAnimationFrame(render);
+    };
+
+    const onLeave = () => {
+      initialized = false;
+      el.style.opacity = "0";
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("blur", onLeave);
+    document.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("blur", onLeave);
+      document.removeEventListener("pointerleave", onLeave);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, []);
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed z-50 hidden h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full md:block"
-      style={{
-        left: p.x,
-        top: p.y,
-        background:
-          "radial-gradient(circle, color-mix(in oklab, var(--primary) 11%, transparent), transparent 65%)",
-      }}
-    />
-  );
+  return <div ref={ref} aria-hidden="true" className="cursor-glow pointer-events-none z-50" />;
 }
 
 function ScrollProgress() {
@@ -140,12 +177,63 @@ const tickerItems = [
 ];
 
 function Ticker() {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const motion = window.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    let frame: number | null = null;
+    let previousTime: number | null = null;
+    let distance = 0;
+
+    const stop = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      previousTime = null;
+      distance = 0;
+      track.style.transform = "";
+    };
+
+    const tick = (time: number) => {
+      frame = null;
+      if (!motion.matches) return;
+      if (previousTime !== null) {
+        const elapsed = Math.min((time - previousTime) / 1000, 0.05);
+        const loopWidth = track.scrollWidth / 2;
+        if (loopWidth > 0) {
+          distance = (distance + elapsed * 58) % loopWidth;
+          track.style.transform = `translate3d(${-distance}px, 0, 0)`;
+        }
+      }
+      previousTime = time;
+      frame = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (!motion.matches) {
+        stop();
+      } else if (frame === null) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    start();
+    motion.addEventListener("change", start);
+    return () => {
+      motion.removeEventListener("change", start);
+      stop();
+    };
+  }, []);
+
   return (
     <div
       className="ticker relative z-10 border-y border-border/60 bg-card/40 py-4 md:py-5"
       aria-hidden="true"
     >
-      <div className="ticker__track">
+      <div ref={trackRef} className="ticker__track">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex flex-none items-center">
             {tickerItems.map((t) => (
@@ -245,24 +333,52 @@ function Index() {
   // Desktop hero layers move at different speeds without re-rendering the page.
   const nameRef = useRef<HTMLHeadingElement>(null);
   const helmetRef = useRef<HTMLDivElement>(null);
+  const heroTrackRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const desktop = window.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
     let frame: number | null = null;
-    const apply = () => {
+    let previousTime: number | null = null;
+    let greetingOffset = 0;
+
+    const render = (time: number) => {
       frame = null;
+      if (!desktop.matches) return;
       const distance = desktop.matches ? Math.min(window.scrollY, window.innerHeight) : 0;
       if (nameRef.current) nameRef.current.style.transform = `translate3d(0, ${distance * 0.14}px, 0)`;
       if (helmetRef.current) helmetRef.current.style.transform = `translate3d(0, ${distance * -0.12}px, 0)`;
+      const track = heroTrackRef.current;
+      if (track) {
+        const loopWidth = track.scrollWidth / 2;
+        if (previousTime !== null && loopWidth > 0) {
+          const elapsed = Math.min((time - previousTime) / 1000, 0.05);
+          greetingOffset = (greetingOffset + elapsed * 138) % loopWidth;
+        }
+        track.style.transform = `translate3d(${-greetingOffset}px, 0, 0)`;
+      }
+      previousTime = time;
+      frame = requestAnimationFrame(render);
     };
-    const h = () => {
-      if (frame === null) frame = requestAnimationFrame(apply);
+
+    const syncMotion = () => {
+      if (!desktop.matches) {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        previousTime = null;
+        greetingOffset = 0;
+        if (nameRef.current) nameRef.current.style.transform = "";
+        if (helmetRef.current) helmetRef.current.style.transform = "";
+        if (heroTrackRef.current) heroTrackRef.current.style.transform = "";
+      } else if (frame === null) {
+        previousTime = null;
+        frame = requestAnimationFrame(render);
+      }
     };
-    apply();
-    window.addEventListener("scroll", h, { passive: true });
-    desktop.addEventListener("change", h);
+    syncMotion();
+    desktop.addEventListener("change", syncMotion);
     return () => {
-      window.removeEventListener("scroll", h);
-      desktop.removeEventListener("change", h);
+      desktop.removeEventListener("change", syncMotion);
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, []);
@@ -316,7 +432,7 @@ function Index() {
               </text>
             </svg>
             <span className="hero-title-desktop" aria-hidden="true">
-              <span className="hero-title-track">
+              <span ref={heroTrackRef} className="hero-title-track">
                 <span className="hero-title-phrase">HELLO, I AM ABHINAV BYJU&nbsp; · &nbsp;</span>
                 <span className="hero-title-phrase">HELLO, I AM ABHINAV BYJU&nbsp; · &nbsp;</span>
               </span>
@@ -392,7 +508,7 @@ function Index() {
         label="Fields of inquiry"
         jp="探究"
         index="01"
-        title="Six directions I keep walking down, mostly at night."
+        title="Three directions I keep walking down, mostly at night."
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {research.map((r, i) => (
@@ -446,7 +562,7 @@ function Index() {
             },
           ].map((p) => {
             const card = (
-              <TiltCard className="flex h-full flex-col justify-between p-7">
+            <TiltCard className="work-card flex h-full flex-col justify-between p-7">
                 <div>
                   <p className="eyebrow">{p.tag}</p>
                   <h3 className="mt-4 text-2xl">{p.t}</h3>
@@ -518,7 +634,7 @@ function Index() {
       </Section>
 
       {/* QUOTES */}
-      <Section id="quotes" className="section-invert" label="Three lines I live near" jp="言葉" index="03" title="Words that keep rearranging me.">
+      <Section id="quotes" className="section-invert" label="Four lines I live near" jp="言葉" index="03" title="Words that keep rearranging me.">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {quotes.map((q) => (
             <TiltCard key={q.by} className="h-full" intensity={8}>
@@ -577,7 +693,7 @@ function Index() {
           </p>
           <button
             onClick={() => setOrbitOpen(true)}
-            className="shimmer group inline-flex items-center gap-3 border border-border px-8 py-4 font-mono text-[11px] uppercase tracking-[0.24em] text-primary transition-all duration-500 hover:border-primary hover:text-primary"
+            className="orbit-trigger shimmer group inline-flex items-center gap-3 border border-border px-8 py-4 font-mono text-[11px] uppercase tracking-[0.24em] text-primary transition-all duration-500 hover:border-primary hover:text-primary"
             style={{ boxShadow: "var(--shadow-glow)" }}
           >
             Enter the orbit
