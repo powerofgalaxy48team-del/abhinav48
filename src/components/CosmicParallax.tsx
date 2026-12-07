@@ -36,7 +36,7 @@ export function CosmicParallax() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     const el = root.current;
     if (!el) return;
     const layers = Array.from(el.querySelectorAll<HTMLElement>("[data-speed]"));

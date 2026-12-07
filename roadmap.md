@@ -12,3 +12,6 @@
 - [x] Add Cosmic Cool as a 2026 3D portfolio project
 - [x] Add an animated black-hole portal button on the home page
 - [x] Verify the new project card and portal button on desktop and mobile; build and runtime checks pass
+- [x] Polish inquiry and quote headings to match their displayed item counts
+- [x] Add smooth desktop pointer lighting and RAF-driven hero, ticker, and orbit motion
+- [x] Give the optional orbit popup a layered 3D presentation; keep touch and reduced-motion views calm

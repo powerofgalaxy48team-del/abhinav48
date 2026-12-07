@@ -24,7 +24,7 @@ export function OrbitDiagram({ items }: { items: string[] }) {
         const angle = ((elapsed / duration) * 360 * direction) % 360;
         ring.style.transform = `rotate(${angle}deg)`;
         for (const chip of ring.querySelectorAll<HTMLElement>(".orbit__chip")) {
-          chip.style.transform = `rotate(${-angle}deg) rotateX(-48deg)`;
+          chip.style.transform = `rotate(${-angle}deg) rotateX(-42deg)`;
         }
       }
       frame = requestAnimationFrame(animate);

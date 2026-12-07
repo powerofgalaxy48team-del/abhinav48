@@ -151,7 +151,6 @@
     379px 281px,
     313px 389px,
     431px 337px;
-  animation: stars-near-drift 34s linear infinite;
 
   &::before,
   &::after {
@@ -164,14 +163,11 @@
       radial-gradient(circle at 67% 44%, var(--color-foreground) 0 1.4px, transparent 1.9px),
       radial-gradient(circle at 83% 76%, var(--color-foreground) 0 1.7px, transparent 2.2px);
     background-size: 503px 421px, 617px 509px, 557px 463px;
-    animation: stars-mid-drift 22s linear infinite, star-pulse 5.5s ease-in-out infinite;
   }
 
   &::after {
     opacity: 0.45;
     transform: scale(1.12) rotate(8deg);
-    animation-duration: 42s, 7s;
-    animation-direction: reverse, alternate;
   }
 }
 
@@ -352,7 +348,7 @@
 }
 
 @utility float-slow {
-  animation: drift 9s ease-in-out infinite;
+  animation: none;
 }
 
 @keyframes twinkle {
@@ -475,7 +471,6 @@
   -webkit-background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 12px color-mix(in oklab, var(--color-primary) 58%, transparent));
-  animation: shine-sweep 3.5s ease-in-out infinite;
 }
 
 @keyframes shine-sweep {
@@ -538,7 +533,6 @@
   opacity: 0.5;
   mix-blend-mode: screen;
   filter: saturate(1.25) contrast(1.05);
-  animation: nebula-drift 48s ease-in-out infinite alternate;
 }
 
 .nebula-veil--footer {
@@ -579,7 +573,6 @@
   background: radial-gradient(circle, var(--champagne), color-mix(in oklab, var(--primary) 60%, transparent) 55%, transparent 72%);
   box-shadow: 0 0 6px color-mix(in oklab, var(--primary) 55%, transparent);
   transform: translate3d(0, calc(var(--scroll, 0) * var(--depth, 0.5) * -0.14px), 0);
-  animation: particle-twinkle 6.5s ease-in-out infinite;
 }
 
 @keyframes particle-twinkle {
@@ -603,7 +596,6 @@
     transparent 68%
   );
   filter: blur(12px);
-  animation: helmet-pulse 9s ease-in-out infinite;
 }
 
 @keyframes helmet-pulse {
@@ -667,11 +659,6 @@
   box-shadow:
     0 0 0 6px color-mix(in oklab, var(--primary) 16%, transparent),
     0 18px 40px -18px color-mix(in oklab, var(--primary) 80%, transparent);
-  animation: medal-spin 14s linear infinite;
-}
-
-.medal > * {
-  animation: medal-spin 14s linear infinite reverse;
 }
 
 @keyframes medal-spin {
@@ -712,7 +699,7 @@
 .orbit__spinner {
   position: absolute;
   inset: 0;
-  animation: medal-spin 46s linear infinite;
+  transform-style: preserve-3d;
 }
 
 .orbit__slot {
@@ -734,7 +721,6 @@
   text-align: center;
   color: var(--color-muted-foreground);
   backdrop-filter: blur(4px);
-  animation: medal-spin 46s linear infinite reverse;
   transition: color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
@@ -812,17 +798,16 @@
   .hero-title-track {
     display: flex;
     width: max-content;
-    animation: hero-greeting-loop 24s linear infinite;
+    will-change: transform;
   }
   .hero-title-phrase { display: block; flex: none; }
-  @keyframes hero-greeting-loop { to { transform: translate3d(-50%, 0, 0); } }
   .hero-astronaut { z-index: 20; }
   .hero-astronaut img { max-width: 82vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-title-wrap h1, .hero-astronaut { transform: none !important; }
-  .hero-title-track { animation: none !important; }
+  .hero-title-track { transform: none !important; }
 }
 
 /* ---------- Gold scroll-progress hairline ---------- */
@@ -912,12 +897,8 @@
 
 @media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ticker__track {
-    animation: ticker-scroll 32s linear infinite;
+    will-change: transform;
   }
-}
-
-@keyframes ticker-scroll {
-  to { transform: translate3d(-50%, 0, 0); }
 }
 
 /* ---------- Footer signature ---------- */
@@ -1058,5 +1039,163 @@
   .orbit-modal,
   .orbit-modal__panel {
     animation: none;
+  }
+}
+
+/* ---------- Desktop motion and pointer-light polish ---------- */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--primary) 11%, transparent),
+    transparent 65%
+  );
+  transition: opacity 240ms ease;
+  will-change: transform, opacity;
+}
+
+.orbit-modal__panel {
+  max-height: calc(100svh - 3rem);
+  overflow-y: auto;
+}
+
+.orbit-modal .orbit {
+  width: min(100%, 520px);
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-glow {
+    display: block;
+  }
+
+  .cosmos-stars {
+    animation: stars-near-drift 34s linear infinite;
+  }
+
+  .cosmos-stars::before {
+    animation: stars-mid-drift 22s linear infinite, star-pulse 5.5s ease-in-out infinite;
+  }
+
+  .cosmos-stars::after {
+    animation-duration: 42s, 7s;
+    animation-direction: reverse, alternate;
+  }
+
+  .float-slow {
+    animation: drift 9s ease-in-out infinite;
+  }
+
+  .text-shine {
+    animation: shine-sweep 3.5s ease-in-out infinite;
+  }
+
+  .nebula-veil__img {
+    animation: nebula-drift 48s ease-in-out infinite alternate;
+  }
+
+  .gold-particles__dot {
+    animation: particle-twinkle 6.5s ease-in-out infinite;
+  }
+
+  .helmet-glow {
+    animation: helmet-pulse 9s ease-in-out infinite;
+  }
+
+  .medal {
+    animation: medal-spin 14s linear infinite;
+  }
+
+  .medal > * {
+    animation: medal-spin 14s linear infinite reverse;
+  }
+
+  .orbit {
+    transform: perspective(1100px) rotateX(42deg) translate3d(0, -18px, 0);
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 26px 34px color-mix(in oklab, var(--primary) 20%, transparent));
+  }
+
+  .orbit__ring {
+    transform: translateZ(-12px);
+    box-shadow: 0 0 24px -8px color-mix(in oklab, var(--primary) 44%, transparent);
+  }
+
+  .orbit__core {
+    transform: translateZ(38px);
+  }
+
+  .orbit__core-label {
+    transform: rotateX(-42deg) translateZ(54px);
+  }
+
+  .orbit__core-label .eyebrow {
+    color: var(--color-primary);
+  }
+
+  .orbit__core-label p:last-child {
+    color: var(--color-foreground);
+    text-shadow: 0 0 16px color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+
+  .orbit__chip {
+    border-color: color-mix(in oklab, var(--champagne) 58%, transparent);
+    background: color-mix(in oklab, var(--card) 96%, var(--ink));
+    color: var(--color-foreground);
+    font-size: 0.85rem;
+    text-shadow: 0 0 14px color-mix(in oklab, var(--primary) 18%, transparent);
+    box-shadow: inset 0 1px color-mix(in oklab, var(--champagne) 20%, transparent),
+      0 12px 24px -18px color-mix(in oklab, var(--primary) 65%, transparent);
+  }
+
+  .orbit-trigger {
+    transition: transform 320ms ease, border-color 320ms ease, box-shadow 320ms ease;
+  }
+
+  .orbit-trigger:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 38px -12px color-mix(in oklab, var(--primary) 72%, transparent);
+  }
+
+  .work-card::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--primary) 13%, transparent),
+      transparent 72%
+    );
+    transition: opacity 260ms ease;
+  }
+
+  .work-card[data-tilting="true"]::after {
+    opacity: 1;
+  }
+
+  .work-card .card-3d__content {
+    z-index: 2;
+  }
+}
+
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .cosmic-parallax,
+  .gold-particles {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
   }
 }

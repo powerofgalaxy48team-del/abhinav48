@@ -38,7 +38,7 @@ export function GoldParticles({ count = 78 }: { count?: number }) {
 
   useEffect(() => {
     if (isMobile) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     let frame: number | null = null;
     const onScroll = () => {
       if (frame !== null) return;
