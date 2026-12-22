@@ -1163,6 +1163,25 @@
     box-shadow: 0 0 38px -12px color-mix(in oklab, var(--primary) 72%, transparent);
   }
 
+  .card-3d:not(.card-3d--mobile) .card-3d__content h3 {
+    transform: translate3d(0, 0, 0);
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), color 260ms ease;
+  }
+
+  .card-3d:not(.card-3d--mobile):hover .card-3d__content h3 {
+    transform: translate3d(0, -2px, 0);
+    color: var(--champagne);
+  }
+
+  .section-invert .quote-mark {
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), filter 320ms ease;
+  }
+
+  .section-invert .card-3d:hover .quote-mark {
+    transform: translate3d(0, -3px, 0) rotate(-2deg);
+    filter: drop-shadow(0 0 20px color-mix(in oklab, var(--primary) 56%, transparent));
+  }
+
   .work-card::after {
     content: "";
     position: absolute;
