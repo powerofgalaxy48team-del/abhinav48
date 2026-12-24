@@ -634,22 +634,24 @@ function Index() {
       </Section>
 
       {/* QUOTES */}
-      <Section id="quotes" className="section-invert" label="Four lines I live near" jp="言葉" index="03" title="Words that keep rearranging me.">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <Section id="quotes" className="section-invert" label="Words I keep close" jp="言葉" index="03" title="A few lines I come back to.">
+        <p className="quote-intro mb-10 max-w-2xl text-base leading-relaxed md:text-lg">
+          Some remind me what matters. Others leave me with a question worth sitting with.
+        </p>
+        <div className="grid gap-6 sm:grid-cols-2 lg:gap-8">
           {quotes.map((q) => (
-            <TiltCard key={q.by} className="h-full" intensity={8}>
+            <TiltCard key={q.by} className="quote-card h-full" intensity={8}>
               <div className="flex h-full flex-col p-8">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start">
                   <span className="quote-mark" aria-hidden="true">“</span>
-                  <span className="quote-vertical" aria-hidden="true">{q.vertical}</span>
                 </div>
-                <p className="mt-6 font-display text-xl not-italic leading-relaxed text-card-foreground md:text-2xl">"{q.text}"</p>
+                <p className="mt-5 font-display text-xl not-italic leading-relaxed text-card-foreground md:text-2xl">{q.text}</p>
                 <div className="mt-auto pt-8">
                   <div className="flex items-center gap-4">
                     <span className="quote-diamond" aria-hidden="true">◆</span>
                     <span className="gold-rule" aria-hidden="true" />
                   </div>
-                  <p className="mt-4 eyebrow">{q.by}</p>
+                  <p className="quote-byline mt-4">{q.by}</p>
                 </div>
               </div>
             </TiltCard>

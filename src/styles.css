@@ -884,6 +884,31 @@
   color: color-mix(in oklab, var(--primary) 70%, transparent);
 }
 
+.quote-intro {
+  color: color-mix(in oklab, var(--ink) 70%, transparent);
+}
+
+.section-invert .quote-card {
+  min-height: 23rem;
+  background: color-mix(in oklab, var(--ink) 93%, transparent);
+  border-color: color-mix(in oklab, var(--ink) 22%, transparent);
+  box-shadow: 0 18px 48px -36px oklch(0 0 0 / 0.6);
+}
+
+@media (max-width: 767px) {
+  .section-invert .quote-card {
+    min-height: 0;
+  }
+}
+
+.section-invert .quote-byline {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: color-mix(in oklab, var(--champagne) 86%, var(--foreground));
+}
+
 /* ---------- Gold ticker strip ---------- */
 .ticker {
   overflow: hidden;
