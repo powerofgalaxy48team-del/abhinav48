@@ -550,6 +550,12 @@ function Index() {
               tag: "Web design",
             },
             {
+              t: "The Jar of Albums",
+              d: "A website for Dhanya Raj S’s nationwide keepsake service — photo framing and printing, custom mugs, and event packages for preserving special moments.",
+              href: "https://jarofalbums.netlify.app/",
+              tag: "Web design",
+            },
+            {
               t: "PREL-48",
               d: "Plastic Redemption: Earth's Liberation — a working prototype tackling plastic waste.",
               href: "https://www.youtube.com/watch?v=qmoXq_uKwno",
