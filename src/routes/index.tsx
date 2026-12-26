@@ -412,7 +412,7 @@ function Index() {
               viewBox="0 0 1000 185"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="block h-[26vh] w-full md:h-[38vh] lg:hidden"
+              className="block h-[16svh] w-full md:h-[38vh] lg:hidden"
             >
               <text
                 x="0"
@@ -450,7 +450,7 @@ function Index() {
             width={1200}
             height={1408}
             alt="Faceless astronaut helmet with violet smoke — the site's cosmic sigil"
-            className="float-slow h-[78vh] w-auto object-contain md:h-[92vh] lg:h-[94vh]"
+            className="float-slow h-[38svh] w-auto max-w-[90vw] object-contain md:h-[92vh] md:max-w-none lg:h-[94vh]"
             style={{
               maskImage: "linear-gradient(to bottom, #000 55%, transparent 96%)",
               WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 96%)",
@@ -459,9 +459,9 @@ function Index() {
         </div>
 
         {/* corner meta */}
-        <div className="relative z-30 mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-center justify-end gap-6 px-6 pb-10 text-center font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground md:flex-row md:items-end md:justify-between md:text-left">
+        <div className="hero-meta relative z-30 mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-center justify-end gap-3 px-6 pb-6 text-center font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground md:flex-row md:items-end md:justify-between md:gap-6 md:pb-10 md:text-left">
           <div className="space-y-3">
-            <p className="role-stack text-4xl normal-case md:text-6xl lg:text-7xl">
+            <p className="role-stack text-3xl normal-case md:text-6xl lg:text-7xl">
               Researcher &
               <br />
               Web Designer
@@ -471,7 +471,7 @@ function Index() {
             <p className="opacity-60">09.9312 N · 76.2673 E · Kerala</p>
           </div>
 
-          <div className="flex flex-col items-center gap-3 text-center md:items-end md:gap-6 md:text-right">
+          <div className="flex flex-row items-center justify-center gap-5 text-center md:flex-col md:items-end md:gap-6 md:text-right">
             <p className="text-shine text-lg leading-relaxed md:text-xl">
               4 幽玄
               <br />
